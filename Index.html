@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para el amor de mi vida</title>
+    <style>
+        :root {
+            --pink: #ffafbd;
+            --rose: #ff385c;
+            --dark-pink: #d4145a;
+            --fondo: #fce4ec;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+        }
+
+        .card {
+            background: white;
+            width: 90%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+            border: 8px double var(--pink);
+        }
+
+        h1 { color: var(--dark-pink); font-size: 1.4rem; margin-bottom: 15px; }
+        .quote { color: #555; line-height: 1.4; font-style: italic; font-size: 1rem; margin: 5px 0; }
+
+        /* Contenedor del Árbol Canvas */
+        #canvas-container {
+            width: 100%;
+            height: 250px;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Estilos del Contador */
+        .counter-container {
+            margin-top: 20px;
+            background: #fff5f6;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px dashed var(--rose);
+        }
+
+        .timer {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+        }
+
+        .timer-item { display: flex; flex-direction: column; }
+        .number { font-size: 1.2rem; font-weight: bold; color: var(--rose); }
+        .label { font-size: 0.6rem; text-transform: uppercase; color: #888; }
+
+        .footer-text { margin: 15px 0; font-weight: bold; color: var(--dark-pink); font-size: 1.2rem; }
+
+        /* Propuesta Final */
+        .proposal { margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee; }
+        .proposal h3 { font-size: 1.1rem; color: #333; }
+        .btns { display: flex; justify-content: center; gap: 15px; margin-top: 10px; height: 45px; align-items: center; }
+        
+        button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #btn-yes { background: var(--rose); color: white; }
+        #btn-no { background: #e0e0e0; color: #777; position: relative; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Para el amor de mi vida:</h1>
+        <p class="quote">"Si pudiera elegir un lugar seguro, sería a tu lado"</p>
+        
+        <div id="canvas-container">
+            <canvas id="treeCanvas"></canvas>
+        </div>
+
+        <p class="quote">"Cuanto más tiempo estoy con vos, más te amo"</p>
+
+        <div class="counter-container">
+            <div style="font-size: 0.8rem; color: #777;">Llevamos juntos:</div>
+            <div class="timer" id="timer">
+                <div class="timer-item"><span class="number" id="days">0</span><span class="label">Días</span></div>
+                <div class="timer-item"><span class="number" id="hours">0</span><span class="label">Horas</span></div>
+                <div class="timer-item"><span class="number" id="minutes">0</span><span class="label">Min</span></div>
+                <div class="timer-item"><span class="number" id="seconds">0</span><span class="label">Seg</span></div>
+            </div>
+        </div>
+
+        <div class="footer-text">I love you</div>
+
+        <div class="proposal">
+            <h3>¿Aceptarías ser mi San Valentín?</h3>
+            <div class="btns">
+                <button id="btn-yes" onclick="accepted()">¡SÍ! ❤️</button>
+                <button id="btn-no" onmouseover="dodge(this)">No</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- LÓGICA DEL CONTADOR (27 Dic 2024, 22:30 Arg) ---
+        const startDate = new Date('2024-12-27T22:30:00-03:00').getTime();
+
+        function updateTimer() {
+            const now = new Date().getTime();
+            const diff = now - startDate;
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('days').innerText = d;
+            document.getElementById('hours').innerText = h;
+            document.getElementById('minutes').innerText = m;
+            document.getElementById('seconds').innerText = s;
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // --- LÓGICA DEL ÁRBOL (CANVAS MEJORADO) ---
+        const canvas = document.getElementById('treeCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+
+        function drawTree(startX, startY, len, angle, branchWidth) {
+            ctx.beginPath();
+            ctx.save();
+            ctx.strokeStyle = "#4d2b1e"; 
+            ctx.lineWidth = branchWidth;
+            ctx.translate(startX, startY);
+            ctx.rotate(angle * Math.PI/180);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -len);
+            ctx.stroke();
+
+            if (len < 10) {
+                drawHeart(0, -len);
+                ctx.restore();
+                return;
+            }
+
+            // Ramificaciones (crecimiento natural)
+            drawTree(0, -len, len * 0.75, angle + 20, branchWidth * 0.7);
+            drawTree(0, -len, len * 0.75, angle - 20, branchWidth * 0.7);
+            // Rama central aleatoria para dar volumen
+            if(len > 30) drawTree(0, -len, len * 0.5, angle + (Math.random()*10 - 5), branchWidth * 0.7);
+
+            ctx.restore();
+        }
+
+        function drawHeart(x, y) {
+            ctx.fillStyle = "#ff385c";
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            // Corazón más definido
+            ctx.bezierCurveTo(x, y - 4, x - 6, y - 4, x - 6, y);
+            ctx.bezierCurveTo(x - 6, y + 4, x, y + 6, x, y + 9);
+            ctx.bezierCurveTo(x, y + 6, x + 6, y + 4, x + 6, y);
+            ctx.bezierCurveTo(x + 6, y - 4, x, y - 4, x, y);
+            ctx.fill();
+        }
+
+        let currentLen = 0;
+        function animate() {
+            if (currentLen < 65) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawTree(canvas.width / 2, canvas.height - 10, currentLen, 0, 6);
+                currentLen += 0.4;
+                requestAnimationFrame(animate);
+            }
+        }
+        animate();
+
+        // --- INTERACCIÓN ---
+        function dodge(btn) {
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth - 40);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight - 40);
+            btn.style.position = "fixed";
+            btn.style.left = x + "px";
+            btn.style.top = y + "px";
+            btn.style.zIndex = "1000";
+        }
+
+        function accepted() {
+            alert("¡Sabía que dirías que sí! Te amo muchísimo ❤️");
+        }
+    </script>
+</body>
+</html>
